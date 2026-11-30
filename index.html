@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BrokerHub — Energy & Insurance Overview</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">BH</div>
+        <div>
+          <h1>BrokerHub</h1>
+          <span>Energy & Insurance CRM</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="overview">📊 Overview</button>
+        <button class="nav-btn" data-view="contracts">📄 Contracts</button>
+        <button class="nav-btn" data-view="expenses">💸 Costs</button>
+        <button class="nav-btn" data-view="renewals">⏰ Renewals</button>
+        <button class="nav-btn mobile-only-nav" data-view="backup">💾 Backup</button>
+      </nav>
+
+      <div class="backup-box desktop-only">
+        <p class="backup-title">Local Data Backup</p>
+        <div class="backup-actions">
+          <button id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
+          <label class="btn btn-secondary btn-sm file-label">
+            Import JSON
+            <input type="file" id="importJsonInput" accept=".json" hidden />
+          </label>
+          <button id="exportCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title-row">
+          <div>
+            <h2 id="pageTitle">Overview</h2>
+            <p class="subtitle">Activities, commissions, renewals & costs</p>
+          </div>
+          <span class="mobile-brand-pill">BrokerHub</span>
+        </div>
+
+        <div class="topbar-controls">
+          <select id="verticalFilter" aria-label="Filter by business">
+            <option value="all">All Businesses (Energy + Insurance)</option>
+            <option value="energy">⚡ Energy Brokerage Only</option>
+            <option value="insurance">🛡️ Insurance Brokerage Only</option>
+          </select>
+          <button id="openContractModalBtn" class="btn btn-primary">+ Contract</button>
+          <button id="openExpenseModalBtn" class="btn btn-dark">+ Cost</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Active Contracts</span>
+            <strong id="kpiActiveContracts" class="kpi-value">0</strong>
+            <small id="kpiContractSplit" class="kpi-sub">0 Energy · 0 Insurance</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Commissions</span>
+            <strong id="kpiRevenue" class="kpi-value text-green">€0.00</strong>
+            <small id="kpiPendingComm" class="kpi-sub">€0.00 pending</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Costs</span>
+            <strong id="kpiExpenses" class="kpi-value text-red">€0.00</strong>
+            <small id="kpiExpenseCount" class="kpi-sub">0 costs</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Net Profit</span>
+            <strong id="kpiProfit" class="kpi-value">€0.00</strong>
+            <small id="kpiMargin" class="kpi-sub">Margin: 0%</small>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Energy vs. Insurance</h3>
+            </div>
+            <div id="verticalBreakdown" class="breakdown-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Upcoming Renewals (45 Days)</h3>
+            </div>
+            <div id="overviewRenewalsList" class="mini-list"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Recent Activity</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Business</th>
+                  <th>Type</th>
+                  <th>Client / Description</th>
+                  <th>Provider / Category</th>
+                  <th class="right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="recentActivityBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CONTRACTS -->
+      <section id="view-contracts" class="view">
+        <div class="panel">
+          <div class="panel-header stack-mobile">
+            <h3>Clients & Contracts</h3>
+            <input type="search" id="contractSearch" placeholder="Search client, provider, or #..." />
+          </div>
+          <div class="table-wrap">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Business</th>
+                  <th>Provider</th>
+                  <th>Contract #</th>
+                  <th>Renewal</th>
+                  <th>Status</th>
+                  <th>Commission</th>
+                  <th class="right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contractsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: EXPENSES -->
+      <section id="view-expenses" class="view">
+        <div class="panel">
+          <div class="panel-header stack-mobile">
+            <h3>Operating Costs</h3>
+            <input type="search" id="expenseSearch" placeholder="Search description or category..." />
+          </div>
+          <div class="table-wrap">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Business</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="right">Amount</th>
+                  <th class="right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RENEWALS -->
+      <section id="view-renewals" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Upcoming Renewals</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Due</th>
+                  <th>Renewal Date</th>
+                  <th>Client</th>
+                  <th>Contact</th>
+                  <th>Business</th>
+                  <th>Provider</th>
+                  <th>Contract #</th>
+                </tr>
+              </thead>
+              <tbody id="renewalsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: BACKUP (Accessible from Mobile Bottom Nav) -->
+      <section id="view-backup" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Data Backup & Export</h3>
+          </div>
+          <p class="subtitle" style="margin-bottom: 1rem;">
+            Your records are saved locally on this device. Export regular JSON backups to keep your data safe or move it to another device.
+          </p>
+          <div class="backup-panel-actions">
+            <button id="exportJsonBtnMobile" class="btn btn-primary">Download JSON Backup</button>
+            <label class="btn btn-outline file-label">
+              Restore from JSON Backup
+              <input type="file" id="importJsonInputMobile" accept=".json" hidden />
+            </label>
+            <button id="exportCsvBtnMobile" class="btn btn-dark">Export Excel / CSV Report</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-nav-btn active" data-view="overview">
+        <span>📊</span>
+        <small>Overview</small>
+      </button>
+      <button class="bottom-nav-btn" data-view="contracts">
+        <span>📄</span>
+        <small>Contracts</small>
+      </button>
+      <button class="bottom-nav-btn" data-view="expenses">
+        <span>💸</span>
+        <small>Costs</small>
+      </button>
+      <button class="bottom-nav-btn" data-view="renewals">
+        <span>⏰</span>
+        <small>Renewals</small>
+      </button>
+      <button class="bottom-nav-btn" data-view="backup">
+        <span>💾</span>
+        <small>Backup</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CONTRACT -->
+  <div id="contractModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="contractModalTitle">Add New Contract</h3>
+        <button type="button" class="close-modal" data-close="contractModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="contractForm">
+        <input type="hidden" id="contractId" />
+        <div class="form-grid">
+          <label>
+            Business Vertical *
+            <select id="cVertical" required>
+              <option value="energy">⚡ Energy (Electricity / Gas)</option>
+              <option value="insurance">🛡️ Insurance</option>
+            </select>
+          </label>
+          <label>
+            Status *
+            <select id="cStatus" required>
+              <option value="Active">Active</option>
+              <option value="Pending">Pending</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label>
+            Client Full Name *
+            <input type="text" id="cClientName" required placeholder="e.g., Nikos Papadopoulos" />
+          </label>
+          <label>
+            Client Phone / Email
+            <input type="text" id="cClientContact" placeholder="+30 69... / email" />
+          </label>
+          <label>
+            Provider / Insurance Company *
+            <input type="text" id="cProvider" required placeholder="e.g., Protergia / Allianz" />
+          </label>
+          <label>
+            Contract / Policy Number
+            <input type="text" id="cReference" placeholder="e.g., POL-2026-8841" />
+          </label>
+          <label>
+            Start Date *
+            <input type="date" id="cStartDate" required />
+          </label>
+          <label>
+            Renewal / End Date *
+            <input type="date" id="cRenewalDate" required />
+          </label>
+          <label>
+            Commission Amount (€) *
+            <input type="number" step="0.01" min="0" inputmode="decimal" id="cCommission" required placeholder="120.00" />
+          </label>
+          <label>
+            Commission Status *
+            <select id="cCommStatus" required>
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending Payout</option>
+            </select>
+          </label>
+        </div>
+        <label class="full-width">
+          Notes
+          <input type="text" id="cNotes" placeholder="Tariff type, kWh, vehicle plate, or renewal notes..." />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="contractModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Contract</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD EXPENSE -->
+  <div id="expenseModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Operating Cost</h3>
+        <button type="button" class="close-modal" data-close="expenseModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="expenseForm">
+        <div class="form-grid">
+          <label>
+            Date *
+            <input type="date" id="eDate" required />
+          </label>
+          <label>
+            Business Allocation *
+            <select id="eVertical" required>
+              <option value="shared">Shared (Both Businesses)</option>
+              <option value="energy">⚡ Energy Brokerage</option>
+              <option value="insurance">🛡️ Insurance Brokerage</option>
+            </select>
+          </label>
+          <label>
+            Category *
+            <select id="eCategory" required>
+              <option value="Office & Rent">Office & Rent</option>
+              <option value="Marketing & Ads">Marketing & Ads</option>
+              <option value="Software & Phone">Software & Phone</option>
+              <option value="Fuel & Travel">Fuel & Travel</option>
+              <option value="Accounting & Taxes">Accounting & Taxes</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label>
+            Amount (€) *
+            <input type="number" step="0.01" min="0" inputmode="decimal" id="eAmount" required placeholder="45.00" />
+          </label>
+        </div>
+        <label class="full-width">
+          Description *
+          <input type="text" id="eDescription" required placeholder="e.g., Facebook Ads campaign or office internet" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="expenseModal">Cancel</button>
+          <button type="submit" class="btn btn-dark">Save Cost</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
