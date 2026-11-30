@@ -13,31 +13,33 @@
   <div class="app-shell">
     <!-- Desktop Sidebar -->
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo">BH</div>
-        <div>
-          <h1>BrokerHub</h1>
-          <span>Energy & Insurance CRM</span>
+      <div>
+        <div class="brand">
+          <div class="brand-logo">BH</div>
+          <div>
+            <h1>BrokerHub</h1>
+            <span data-i18n="brandSub">Energy & Insurance CRM</span>
+          </div>
         </div>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <button class="nav-btn active" data-view="overview" data-i18n="navOverview">📊 Overview</button>
+          <button class="nav-btn" data-view="contracts" data-i18n="navContracts">📄 Contracts</button>
+          <button class="nav-btn" data-view="expenses" data-i18n="navExpenses">💸 Costs</button>
+          <button class="nav-btn" data-view="renewals" data-i18n="navRenewals">⏰ Renewals</button>
+          <button class="nav-btn mobile-only-nav" data-view="backup" data-i18n="navBackup">💾 Backup</button>
+        </nav>
       </div>
 
-      <nav class="nav-links" aria-label="Main navigation">
-        <button class="nav-btn active" data-view="overview">📊 Overview</button>
-        <button class="nav-btn" data-view="contracts">📄 Contracts</button>
-        <button class="nav-btn" data-view="expenses">💸 Costs</button>
-        <button class="nav-btn" data-view="renewals">⏰ Renewals</button>
-        <button class="nav-btn mobile-only-nav" data-view="backup">💾 Backup</button>
-      </nav>
-
-      <div class="backup-box desktop-only">
-        <p class="backup-title">Local Data Backup</p>
+      <div class="backup-box">
+        <p class="backup-title" data-i18n="backupTitle">Local Data Backup</p>
         <div class="backup-actions">
-          <button id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
+          <button id="exportJsonBtn" class="btn btn-secondary btn-sm" data-i18n="exportJson">Export JSON</button>
           <label class="btn btn-secondary btn-sm file-label">
-            Import JSON
+            <span data-i18n="importJson">Import JSON</span>
             <input type="file" id="importJsonInput" accept=".json" hidden />
           </label>
-          <button id="exportCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
+          <button id="exportCsvBtn" class="btn btn-outline btn-sm" data-i18n="exportCsv">Export CSV</button>
         </div>
       </div>
     </aside>
@@ -48,42 +50,64 @@
         <div class="topbar-title-row">
           <div>
             <h2 id="pageTitle">Overview</h2>
-            <p class="subtitle">Activities, commissions, renewals & costs</p>
+            <p id="pageSubtitle" class="subtitle">Activities, commissions, renewals & costs</p>
           </div>
-          <span class="mobile-brand-pill">BrokerHub</span>
+          <div class="topbar-right-mobile">
+            <span class="mobile-brand-pill">BrokerHub</span>
+            <div class="lang-switch" role="group" aria-label="Language switcher">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="el">ΕΛ</button>
+            </div>
+          </div>
         </div>
 
         <div class="topbar-controls">
           <select id="verticalFilter" aria-label="Filter by business">
-            <option value="all">All Businesses (Energy + Insurance)</option>
-            <option value="energy">⚡ Energy Brokerage Only</option>
-            <option value="insurance">🛡️ Insurance Brokerage Only</option>
+            <option value="all" data-i18n="filterAll">All Businesses (Energy + Insurance)</option>
+            <option value="energy" data-i18n="filterEnergy">⚡ Energy Brokerage Only</option>
+            <option value="insurance" data-i18n="filterInsurance">🛡️ Insurance Brokerage Only</option>
           </select>
-          <button id="openContractModalBtn" class="btn btn-primary">+ Contract</button>
-          <button id="openExpenseModalBtn" class="btn btn-dark">+ Cost</button>
+          <button id="openContractModalBtn" class="btn btn-primary" data-i18n="addContract">+ Contract</button>
+          <button id="openExpenseModalBtn" class="btn btn-dark" data-i18n="addCost">+ Cost</button>
         </div>
       </header>
+
+      <!-- Renewal Alert Banner (30-day & 7-day windows) -->
+      <div id="renewalAlertBanner" class="alert-banner hidden">
+        <div class="alert-banner-text">
+          <strong id="renewalAlertTitle">Renewal Alerts Ready</strong>
+          <p id="renewalAlertSummary" class="kpi-sub"></p>
+        </div>
+        <div class="alert-banner-actions">
+          <button type="button" id="sendRenewalEmailBtn" class="btn btn-primary btn-sm" data-i18n="sendAlertEmail">
+            ✉️ Send Renewal Email
+          </button>
+          <button type="button" id="configureAlertEmailBtn" class="btn btn-outline btn-sm" data-i18n="setRecipientEmail">
+            ⚙️ Alert Email
+          </button>
+        </div>
+      </div>
 
       <!-- VIEW 1: OVERVIEW -->
       <section id="view-overview" class="view active">
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Active Contracts</span>
+            <span class="kpi-label" data-i18n="kpiActive">Active Contracts</span>
             <strong id="kpiActiveContracts" class="kpi-value">0</strong>
             <small id="kpiContractSplit" class="kpi-sub">0 Energy · 0 Insurance</small>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Commissions</span>
+            <span class="kpi-label" data-i18n="kpiCommissions">Commissions</span>
             <strong id="kpiRevenue" class="kpi-value text-green">€0.00</strong>
             <small id="kpiPendingComm" class="kpi-sub">€0.00 pending</small>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Total Costs</span>
+            <span class="kpi-label" data-i18n="kpiCosts">Total Costs</span>
             <strong id="kpiExpenses" class="kpi-value text-red">€0.00</strong>
             <small id="kpiExpenseCount" class="kpi-sub">0 costs</small>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Net Profit</span>
+            <span class="kpi-label" data-i18n="kpiProfit">Net Profit</span>
             <strong id="kpiProfit" class="kpi-value">€0.00</strong>
             <small id="kpiMargin" class="kpi-sub">Margin: 0%</small>
           </div>
@@ -92,14 +116,14 @@
         <div class="split-grid">
           <div class="panel">
             <div class="panel-header">
-              <h3>Energy vs. Insurance</h3>
+              <h3 data-i18n="comparisonTitle">Energy vs. Insurance</h3>
             </div>
             <div id="verticalBreakdown" class="breakdown-list"></div>
           </div>
 
           <div class="panel">
             <div class="panel-header">
-              <h3>Upcoming Renewals (45 Days)</h3>
+              <h3 data-i18n="upcoming45Title">Upcoming Renewals (45 Days)</h3>
             </div>
             <div id="overviewRenewalsList" class="mini-list"></div>
           </div>
@@ -107,18 +131,18 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h3>Recent Activity</h3>
+            <h3 data-i18n="recentActivityTitle">Recent Activity</h3>
           </div>
           <div class="table-wrap">
             <table class="responsive-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Business</th>
-                  <th>Type</th>
-                  <th>Client / Description</th>
-                  <th>Provider / Category</th>
-                  <th class="right">Amount</th>
+                  <th data-i18n="thDate">Date</th>
+                  <th data-i18n="thBusiness">Business</th>
+                  <th data-i18n="thType">Type</th>
+                  <th data-i18n="thClientItem">Client / Description</th>
+                  <th data-i18n="thProvCat">Provider / Category</th>
+                  <th class="right" data-i18n="thAmount">Amount</th>
                 </tr>
               </thead>
               <tbody id="recentActivityBody"></tbody>
@@ -131,21 +155,23 @@
       <section id="view-contracts" class="view">
         <div class="panel">
           <div class="panel-header stack-mobile">
-            <h3>Clients & Contracts</h3>
-            <input type="search" id="contractSearch" placeholder="Search client, provider, or #..." />
+            <h3 data-i18n="contractsTitle">Clients & Contracts</h3>
+            <input type="search" id="contractSearch" placeholder="Search client, email, address, provider..." />
           </div>
           <div class="table-wrap">
             <table class="responsive-table">
               <thead>
                 <tr>
-                  <th>Client</th>
-                  <th>Business</th>
-                  <th>Provider</th>
-                  <th>Contract #</th>
-                  <th>Renewal</th>
-                  <th>Status</th>
-                  <th>Commission</th>
-                  <th class="right">Actions</th>
+                  <th data-i18n="thClient">Client</th>
+                  <th data-i18n="thEmail">Email</th>
+                  <th data-i18n="thAddress">Address</th>
+                  <th data-i18n="thBusiness">Business</th>
+                  <th data-i18n="thProvider">Provider</th>
+                  <th data-i18n="thRef">Contract #</th>
+                  <th data-i18n="thRenewal">Renewal</th>
+                  <th data-i18n="thStatus">Status</th>
+                  <th data-i18n="thCommission">Commission</th>
+                  <th class="right" data-i18n="thActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="contractsTableBody"></tbody>
@@ -158,19 +184,19 @@
       <section id="view-expenses" class="view">
         <div class="panel">
           <div class="panel-header stack-mobile">
-            <h3>Operating Costs</h3>
+            <h3 data-i18n="expensesTitle">Operating Costs</h3>
             <input type="search" id="expenseSearch" placeholder="Search description or category..." />
           </div>
           <div class="table-wrap">
             <table class="responsive-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Business</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th class="right">Amount</th>
-                  <th class="right">Actions</th>
+                  <th data-i18n="thDate">Date</th>
+                  <th data-i18n="thBusiness">Business</th>
+                  <th data-i18n="thCategory">Category</th>
+                  <th data-i18n="thDescription">Description</th>
+                  <th class="right" data-i18n="thAmount">Amount</th>
+                  <th class="right" data-i18n="thActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="expensesTableBody"></tbody>
@@ -182,20 +208,45 @@
       <!-- VIEW 4: RENEWALS -->
       <section id="view-renewals" class="view">
         <div class="panel">
-          <div class="panel-header">
-            <h3>Upcoming Renewals</h3>
+          <div class="panel-header stack-mobile">
+            <h3 data-i18n="renewalsTitle">Upcoming Renewals & 30d / 7d Alerts</h3>
+            <div class="panel-header-actions">
+              <button type="button" id="renewalsPageEmailBtn" class="btn btn-primary btn-sm" data-i18n="sendAlertEmail">
+                ✉️ Send Renewal Email
+              </button>
+              <button type="button" id="renewalsPageConfigBtn" class="btn btn-outline btn-sm" data-i18n="setRecipientEmail">
+                ⚙️ Alert Email
+              </button>
+            </div>
           </div>
+
+          <div class="alert-buckets">
+            <div class="bucket-card bucket-warn">
+              <strong data-i18n="alert30Title">1 Month (≤ 30 Days)</strong>
+              <span id="count30Days" class="badge badge-pending">0</span>
+            </div>
+            <div class="bucket-card bucket-urgent">
+              <strong data-i18n="alert7Title">7 Days (≤ 7 Days)</strong>
+              <span id="count7Days" class="badge badge-urgent">0</span>
+            </div>
+            <div class="bucket-card">
+              <strong data-i18n="recipientLabel">Alert Recipient</strong>
+              <span id="recipientEmailDisplay" class="kpi-sub">Not set</span>
+            </div>
+          </div>
+
           <div class="table-wrap">
             <table class="responsive-table">
               <thead>
                 <tr>
-                  <th>Due</th>
-                  <th>Renewal Date</th>
-                  <th>Client</th>
-                  <th>Contact</th>
-                  <th>Business</th>
-                  <th>Provider</th>
-                  <th>Contract #</th>
+                  <th data-i18n="thDue">Due</th>
+                  <th data-i18n="thAlertWindow">Alert Window</th>
+                  <th data-i18n="thRenewalDate">Renewal Date</th>
+                  <th data-i18n="thClient">Client</th>
+                  <th data-i18n="thContact">Contact</th>
+                  <th data-i18n="thAddress">Address</th>
+                  <th data-i18n="thBusiness">Business</th>
+                  <th data-i18n="thProvider">Provider</th>
                 </tr>
               </thead>
               <tbody id="renewalsTableBody"></tbody>
@@ -204,22 +255,22 @@
         </div>
       </section>
 
-      <!-- VIEW 5: BACKUP (Accessible from Mobile Bottom Nav) -->
+      <!-- VIEW 5: BACKUP -->
       <section id="view-backup" class="view">
         <div class="panel">
           <div class="panel-header">
-            <h3>Data Backup & Export</h3>
+            <h3 data-i18n="backupPanelTitle">Data Backup & Export</h3>
           </div>
-          <p class="subtitle" style="margin-bottom: 1rem;">
+          <p class="subtitle" style="margin-bottom: 1rem;" data-i18n="backupPanelDesc">
             Your records are saved locally on this device. Export regular JSON backups to keep your data safe or move it to another device.
           </p>
           <div class="backup-panel-actions">
-            <button id="exportJsonBtnMobile" class="btn btn-primary">Download JSON Backup</button>
+            <button id="exportJsonBtnMobile" class="btn btn-primary" data-i18n="downloadJson">Download JSON Backup</button>
             <label class="btn btn-outline file-label">
-              Restore from JSON Backup
+              <span data-i18n="restoreJson">Restore from JSON Backup</span>
               <input type="file" id="importJsonInputMobile" accept=".json" hidden />
             </label>
-            <button id="exportCsvBtnMobile" class="btn btn-dark">Export Excel / CSV Report</button>
+            <button id="exportCsvBtnMobile" class="btn btn-dark" data-i18n="downloadCsv">Export CSV Report</button>
           </div>
         </div>
       </section>
@@ -229,23 +280,23 @@
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
       <button class="bottom-nav-btn active" data-view="overview">
         <span>📊</span>
-        <small>Overview</small>
+        <small data-i18n="navShortOverview">Overview</small>
       </button>
       <button class="bottom-nav-btn" data-view="contracts">
         <span>📄</span>
-        <small>Contracts</small>
+        <small data-i18n="navShortContracts">Contracts</small>
       </button>
       <button class="bottom-nav-btn" data-view="expenses">
         <span>💸</span>
-        <small>Costs</small>
+        <small data-i18n="navShortCosts">Costs</small>
       </button>
       <button class="bottom-nav-btn" data-view="renewals">
         <span>⏰</span>
-        <small>Renewals</small>
+        <small data-i18n="navShortRenewals">Renewals</small>
       </button>
       <button class="bottom-nav-btn" data-view="backup">
         <span>💾</span>
-        <small>Backup</small>
+        <small data-i18n="navShortBackup">Backup</small>
       </button>
     </nav>
   </div>
@@ -261,63 +312,71 @@
         <input type="hidden" id="contractId" />
         <div class="form-grid">
           <label>
-            Business Vertical *
+            <span data-i18n="lblVertical">Business Vertical *</span>
             <select id="cVertical" required>
-              <option value="energy">⚡ Energy (Electricity / Gas)</option>
-              <option value="insurance">🛡️ Insurance</option>
+              <option value="energy" data-i18n="optEnergy">⚡ Energy (Electricity / Gas)</option>
+              <option value="insurance" data-i18n="optInsurance">🛡️ Insurance</option>
             </select>
           </label>
           <label>
-            Status *
+            <span data-i18n="lblStatus">Status *</span>
             <select id="cStatus" required>
-              <option value="Active">Active</option>
-              <option value="Pending">Pending</option>
-              <option value="Cancelled">Cancelled</option>
+              <option value="Active" data-i18n="statusActive">Active</option>
+              <option value="Pending" data-i18n="statusPending">Pending</option>
+              <option value="Cancelled" data-i18n="statusCancelled">Cancelled</option>
             </select>
           </label>
           <label>
-            Client Full Name *
+            <span data-i18n="lblClientName">Client Full Name *</span>
             <input type="text" id="cClientName" required placeholder="e.g., Nikos Papadopoulos" />
           </label>
           <label>
-            Client Phone / Email
-            <input type="text" id="cClientContact" placeholder="+30 69... / email" />
+            <span data-i18n="lblClientPhone">Client Phone</span>
+            <input type="text" id="cClientContact" placeholder="+30 694..." />
           </label>
           <label>
-            Provider / Insurance Company *
+            <span data-i18n="lblClientEmail">Client Email</span>
+            <input type="email" id="cClientEmail" placeholder="client@example.com" />
+          </label>
+          <label>
+            <span data-i18n="lblClientAddress">Client Address</span>
+            <input type="text" id="cClientAddress" placeholder="Street, City, Postal Code" />
+          </label>
+          <label>
+            <span data-i18n="lblProvider">Provider / Insurance Company *</span>
             <input type="text" id="cProvider" required placeholder="e.g., Protergia / Allianz" />
           </label>
           <label>
-            Contract / Policy Number
+            <span data-i18n="lblReference">Contract / Policy Number</span>
             <input type="text" id="cReference" placeholder="e.g., POL-2026-8841" />
           </label>
           <label>
-            Start Date *
+            <span data-i18n="lblStartDate">Start Date *</span>
             <input type="date" id="cStartDate" required />
           </label>
           <label>
-            Renewal / End Date *
+            <span data-i18n="lblRenewalDate">Renewal / End Date *</span>
             <input type="date" id="cRenewalDate" required />
           </label>
           <label>
-            Commission Amount (€) *
+            <span data-i18n="lblCommission">Commission Amount (€) *</span>
             <input type="number" step="0.01" min="0" inputmode="decimal" id="cCommission" required placeholder="120.00" />
           </label>
           <label>
-            Commission Status *
+            <span data-i18n="lblCommStatus">Commission Status *</span>
             <select id="cCommStatus" required>
-              <option value="Paid">Paid</option>
-              <option value="Pending">Pending Payout</option>
+              <option value="Paid" data-i18n="commPaid">Paid</option>
+              <option value="Pending" data-i18n="commPending">Pending Payout</option>
             </select>
           </label>
         </div>
         <label class="full-width">
-          Notes
+          <span data-i18n="lblNotes">Notes</span>
           <input type="text" id="cNotes" placeholder="Tariff type, kWh, vehicle plate, or renewal notes..." />
         </label>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" data-close="contractModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Contract</button>
+          <button type="button" class="btn btn-outline" data-close="contractModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSaveContract">Save Contract</button>
         </div>
       </form>
     </div>
@@ -327,46 +386,69 @@
   <div id="expenseModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Add Operating Cost</h3>
+        <h3 data-i18n="addCostModalTitle">Add Operating Cost</h3>
         <button type="button" class="close-modal" data-close="expenseModal" aria-label="Close">&times;</button>
       </div>
       <form id="expenseForm">
         <div class="form-grid">
           <label>
-            Date *
+            <span data-i18n="lblDate">Date *</span>
             <input type="date" id="eDate" required />
           </label>
           <label>
-            Business Allocation *
+            <span data-i18n="lblAllocation">Business Allocation *</span>
             <select id="eVertical" required>
-              <option value="shared">Shared (Both Businesses)</option>
-              <option value="energy">⚡ Energy Brokerage</option>
-              <option value="insurance">🛡️ Insurance Brokerage</option>
+              <option value="shared" data-i18n="optShared">Shared (Both Businesses)</option>
+              <option value="energy" data-i18n="optEnergyShort">⚡ Energy Brokerage</option>
+              <option value="insurance" data-i18n="optInsuranceShort">🛡️ Insurance Brokerage</option>
             </select>
           </label>
           <label>
-            Category *
+            <span data-i18n="lblCategory">Category *</span>
             <select id="eCategory" required>
-              <option value="Office & Rent">Office & Rent</option>
-              <option value="Marketing & Ads">Marketing & Ads</option>
-              <option value="Software & Phone">Software & Phone</option>
-              <option value="Fuel & Travel">Fuel & Travel</option>
-              <option value="Accounting & Taxes">Accounting & Taxes</option>
-              <option value="Other">Other</option>
+              <option value="Office & Rent" data-i18n="catOffice">Office & Rent</option>
+              <option value="Marketing & Ads" data-i18n="catMarketing">Marketing & Ads</option>
+              <option value="Software & Phone" data-i18n="catSoftware">Software & Phone</option>
+              <option value="Fuel & Travel" data-i18n="catTravel">Fuel & Travel</option>
+              <option value="Accounting & Taxes" data-i18n="catAccounting">Accounting & Taxes</option>
+              <option value="Other" data-i18n="catOther">Other</option>
             </select>
           </label>
           <label>
-            Amount (€) *
+            <span data-i18n="lblAmount">Amount (€) *</span>
             <input type="number" step="0.01" min="0" inputmode="decimal" id="eAmount" required placeholder="45.00" />
           </label>
         </div>
         <label class="full-width">
-          Description *
+          <span data-i18n="lblDescription">Description *</span>
           <input type="text" id="eDescription" required placeholder="e.g., Facebook Ads campaign or office internet" />
         </label>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" data-close="expenseModal">Cancel</button>
-          <button type="submit" class="btn btn-dark">Save Cost</button>
+          <button type="button" class="btn btn-outline" data-close="expenseModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-dark" data-i18n="btnSaveCost">Save Cost</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ALERT EMAIL SETTINGS -->
+  <div id="alertEmailModal" class="modal hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 data-i18n="alertSettingsTitle">Renewal Alert Email</h3>
+        <button type="button" class="close-modal" data-close="alertEmailModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="alertEmailForm">
+        <p class="subtitle" style="margin-bottom: 0.9rem;" data-i18n="alertSettingsDesc">
+          Enter the email address that should receive summaries of contracts ending in 30 days (1 month) and 7 days.
+        </p>
+        <label class="full-width">
+          <span data-i18n="lblRecipientEmail">Broker Email Address *</span>
+          <input type="email" id="alertRecipientInput" required placeholder="broker@example.com" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="alertEmailModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSaveEmail">Save Email</button>
         </div>
       </form>
     </div>
